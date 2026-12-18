@@ -12,7 +12,7 @@ SELECT g AS id,
 FROM generate_series(1, 300000) AS g;
 ANALYZE booking_log_test;
 
--- I3. WITHOUT an index: "Seq Scan" reads ALL 300 000 rows. Note "Execution Time".
+-- I3. WITHOUT an index: "Seq Scan" reads ALL 300 000 rows. 
 EXPLAIN ANALYZE SELECT * FROM booking_log_test WHERE user_id = 42;
 
 -- I4. Create an index on the column we search by
@@ -32,15 +32,14 @@ WHERE created_at > now() - INTERVAL '7 days';
 SELECT pg_size_pretty(pg_relation_size('booking_log_test')) AS table_size,
        pg_size_pretty(pg_relation_size('idx_test_user'))    AS index_size;
 
--- I8. Indexes for OUR project. PostgreSQL does NOT index foreign keys
---     automatically, so we add them where we search and join most often.
-CREATE INDEX idx_bookings_user        ON bookings (user_id);      -- "my bookings"
-CREATE INDEX idx_bookings_class       ON bookings (class_id);     -- participant list, seat count
-CREATE INDEX idx_classes_starts       ON classes (starts_at);     -- schedule by date
-CREATE INDEX idx_memberships_user     ON memberships (user_id, status); -- "active membership?" check
-CREATE INDEX idx_payments_membership  ON payments (membership_id);      -- payment status
+-- I8. Indexes for the project. PostgreSQL does NOT index foreign keys
+CREATE INDEX IF NOT EXISTS idx_bookings_user        ON bookings (user_id);      
+CREATE INDEX IF NOT EXISTS idx_bookings_class       ON bookings (class_id);     
+CREATE INDEX IF NOT EXISTS idx_classes_starts       ON classes (starts_at);    
+CREATE INDEX IF NOT EXISTS idx_memberships_user     ON memberships (user_id, status); 
+CREATE INDEX IF NOT EXISTS idx_payments_membership  ON payments (membership_id);      
 
--- I9. Check a real query plan (small tables may still use Seq Scan, see tip below)
+-- I9. Check a real query plan
 EXPLAIN ANALYZE
 SELECT * FROM classes WHERE starts_at BETWEEN now() AND now() + INTERVAL '1 day';
 
@@ -48,5 +47,5 @@ SELECT * FROM classes WHERE starts_at BETWEEN now() AND now() + INTERVAL '1 day'
 SELECT relname AS table_name, indexrelname AS index_name, idx_scan AS times_used
 FROM pg_stat_user_indexes ORDER BY idx_scan DESC;
 
--- I11. Clean up the test table (its indexes are dropped with it)
+-- I11. Clean up the test table
 DROP TABLE booking_log_test;
