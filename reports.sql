@@ -92,3 +92,69 @@ SELECT u.full_name, u.email
 FROM users u
 WHERE u.role = 'member'
   AND NOT EXISTS (SELECT 1 FROM bookings b WHERE b.user_id = u.user_id);
+
+-- Attendance per member, ranked (HAVING + RANK)
+SELECT u.full_name,
+       COUNT(*) FILTER (WHERE b.status = 'attended') AS attended,
+       COUNT(*) FILTER (WHERE b.status = 'no_show')  AS no_show,
+       ROUND(100.0 * COUNT(*) FILTER (WHERE b.status = 'attended')
+             / COUNT(*) FILTER (WHERE b.status IN ('attended','no_show')), 1) AS attendance_pct,
+       RANK() OVER (ORDER BY COUNT(*) FILTER (WHERE b.status = 'attended') DESC) AS place
+FROM users u
+JOIN bookings b ON b.user_id = u.user_id
+WHERE u.role = 'member'
+GROUP BY u.user_id, u.full_name
+HAVING COUNT(*) FILTER (WHERE b.status IN ('attended','no_show')) > 0
+ORDER BY place;
+
+-- NOT EXISTS: active members with no upcoming booking (to invite them)
+SELECT u.full_name, u.email, m.end_date
+FROM users u
+JOIN memberships m ON m.user_id = u.user_id AND m.status = 'active'
+WHERE NOT EXISTS (SELECT 1 FROM bookings b
+                  JOIN classes c ON c.class_id = b.class_id
+                  WHERE b.user_id = u.user_id
+                    AND b.status = 'booked'
+                    AND c.starts_at > now())
+ORDER BY u.full_name;
+
+-- Demo for the query above: cancel Bakyt's bookings, run it, then undo
+BEGIN;
+UPDATE bookings SET status = 'cancelled', cancelled_at = now()
+WHERE user_id = 4 AND status = 'booked';
+
+SELECT u.full_name, u.email, m.end_date
+FROM users u
+JOIN memberships m ON m.user_id = u.user_id AND m.status = 'active'
+WHERE NOT EXISTS (SELECT 1 FROM bookings b
+                  JOIN classes c ON c.class_id = b.class_id
+                  WHERE b.user_id = u.user_id
+                    AND b.status = 'booked'
+                    AND c.starts_at > now())
+ORDER BY u.full_name;
+ROLLBACK;
+
+-- EXISTS: members who attended at least one Yoga class
+SELECT u.full_name
+FROM users u
+WHERE EXISTS (SELECT 1 FROM bookings b
+              JOIN classes c      ON c.class_id = b.class_id
+              JOIN class_types ct ON ct.class_type_id = c.class_type_id
+              WHERE b.user_id = u.user_id
+                AND b.status = 'attended'
+                AND ct.name = 'Yoga')
+ORDER BY u.full_name;
+
+-- CTE + subquery: members who paid more than the average member
+WITH totals AS (
+    SELECT m.user_id, SUM(p.amount) AS total
+    FROM payments p
+    JOIN memberships m ON m.membership_id = p.membership_id
+    GROUP BY m.user_id
+)
+SELECT u.full_name, t.total,
+       ROUND((SELECT AVG(total) FROM totals), 2) AS average
+FROM totals t
+JOIN users u ON u.user_id = t.user_id
+WHERE t.total > (SELECT AVG(total) FROM totals)
+ORDER BY t.total DESC;
