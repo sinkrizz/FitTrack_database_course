@@ -36,7 +36,7 @@ The business rules, such as seat limits and paid memberships, are kept inside Po
 
 The database has nine tables: `users`, `membership_plans`, `memberships`, `payments`, `trainers`, `rooms`, `class_types`, `classes` and `bookings`.
 
-![ER diagram] (FitTrack_Project/er_diagram.png)
+<img width="2312" height="1943" alt="er_diagram" src="https://github.com/user-attachments/assets/8f8bae9f-bd7c-4c53-8745-ec1ea39b7d7a" />
 
 - **One-to-one:** a trainer is linked to one user account
 - **One-to-many:** a member has many memberships, and a membership has many payments
