@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "macros.html" import class_row, day_heading %}
+{% block title %}Gym schedule{% endblock %}
+{% block content %}
+<h1>Gym schedule</h1>
+{% for day, day_classes in classes | groupby("day") %}
+{{ day_heading(day) }}
+<ul class="schedule">
+  {% for c in day_classes %}{% call class_row(c) %}{% endcall %}{% endfor %}
+</ul>
+{% else %}
+<div class="empty"><p>No classes are scheduled yet.</p></div>
+{% endfor %}
+{% endblock %}

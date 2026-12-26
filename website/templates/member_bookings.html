@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "macros.html" import class_row, day_heading, badge %}
+{% block title %}My bookings{% endblock %}
+{% block content %}
+<h1>My bookings</h1>
+
+<section class="pass">
+  {% if membership and membership.valid_now %}
+  <div><small>Membership</small><strong>{{ membership.plan }}</strong></div>
+  <div><small>Valid until</small><strong>{{ membership.end_date | date }}</strong><span>{{ membership.days_left }} days left</span></div>
+  <div><small>Classes this week</small>
+    <strong>{{ this_week }}{% if membership.max_classes_per_week %} of {{ membership.max_classes_per_week }}{% endif %}</strong>
+    {% if not membership.max_classes_per_week %}<span>No weekly limit</span>{% endif %}
+  </div>
+  {% elif membership and membership.status == "pending" %}
+  <div><small>Membership</small><strong>{{ membership.plan }}</strong></div>
+  <div><small>Waiting for payment</small><strong>{{ membership.balance | money }}</strong><span>Pay at the front desk to start booking</span></div>
+  {% elif membership and membership.status == "active" and membership.days_left > 0 %}
+  <div><small>Membership</small><strong>{{ membership.plan }}</strong></div>
+  <div><small>Starts on</small><strong>{{ membership.start_date | date }}</strong></div>
+  {% else %}
+  <div><small>Membership</small><strong>Not active</strong>
+    <span>{% if membership %}{{ membership.plan }} ended on {{ membership.end_date | date }}. {% endif %}Renew at the front desk to book classes.</span></div>
+  {% endif %}
+</section>
+
+{% if upcoming %}
+  {% for day, classes in upcoming | groupby("day") %}
+  {{ day_heading(day) }}
+  <ul class="schedule">
+    {% for c in classes %}
+    {% call class_row(c) %}
+    <form method="post" action="{{ url_for('member.cancel', booking_id=c.booking_id) }}">
+      <button class="danger">Cancel booking</button>
+    </form>
+    {% endcall %}
+    {% endfor %}
+  </ul>
+  {% endfor %}
+{% else %}
+<div class="empty">
+  <p>You have no upcoming classes.</p>
+  <a class="button" href="{{ url_for('member.classes') }}">Find a class</a>
+</div>
+{% endif %}
+
+{% if history %}
+<h2>Past and cancelled</h2>
+<div class="table"><table>
+  <tr><th>Class</th><th>Trainer</th><th>Date</th><th>Result</th></tr>
+  {% for h in history %}
+  <tr>
+    <td>{{ h.class_name }}</td><td>{{ h.trainer_name }}</td>
+    <td>{{ h.starts_at | date }}, {{ h.starts_at | time }}</td>
+    <td>{% if h.status == "booked" %}<span class="muted">Attendance not marked yet</span>{% else %}{{ badge(h.status) }}{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% endif %}
+{% endblock %}

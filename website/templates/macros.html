@@ -1,0 +1,36 @@
+{# Small building blocks used on several pages #}
+
+{# One upright plate per seat: dark = taken, outlined = free #}
+{% macro seats(c) %}
+<div class="seats {{ 'none-left' if c.free_seats == 0 }}">
+  <div class="plates" aria-hidden="true">
+    {% for i in range(c.max_participants) %}<i {% if i < c.booked_count %}class="taken"{% endif %}></i>{% endfor %}
+  </div>
+  <span>{% if c.free_seats == 0 %}Full, {{ c.max_participants }} of {{ c.max_participants }} taken
+        {% else %}{{ c.free_seats }} of {{ c.max_participants }} seats free{% endif %}</span>
+</div>
+{% endmacro %}
+
+{# One class in a schedule. The page puts its own buttons inside. #}
+{% macro class_row(c) %}
+<li class="class-row" id="class-{{ c.class_id }}">
+  <div class="time">{{ c.starts_at | time }}<small>to {{ c.ends_at | time }}</small></div>
+  <div class="what">
+    <span class="disc type-{{ c.class_type_id % 4 }}"></span>
+    <div><strong>{{ c.class_name }}</strong><small>{{ c.trainer_name }}, {{ c.room_name }}</small></div>
+  </div>
+  {{ seats(c) }}
+  <div class="action">{{ caller() }}</div>
+</li>
+{% endmacro %}
+
+{% macro day_heading(day) %}
+<h2 class="day">{{ day | day }} <small>{{ day | date }}</small></h2>
+{% endmacro %}
+
+{% macro badge(status) %}<span class="badge {{ status }}">{{ status | replace("_", " ") | capitalize }}</span>{% endmacro %}
+
+{# A bar that shows how big a value is next to the others #}
+{% macro bar(value, biggest) %}
+<div class="bar" aria-hidden="true"><i style="width: {{ (100 * value / biggest) | round(1) if biggest else 0 }}%"></i></div>
+{% endmacro %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block page %}
+<main class="login">
+  <section class="login-art">
+    <p class="login-name">FitTrack</p>
+    <p class="login-line">Your membership, your classes, your seat in the room.</p>
+    <svg viewBox="0 0 640 300" aria-hidden="true">
+      <rect x="0" y="143" width="640" height="14" rx="3" fill="#aab1ba"/>
+      <rect x="196" y="126" width="16" height="48" rx="3" fill="#d6dbe1"/>
+      <rect x="214" y="10"  width="42" height="280" rx="9" fill="#d1303a"/>
+      <rect x="260" y="10"  width="36" height="280" rx="9" fill="#2563d9"/>
+      <rect x="300" y="38"  width="30" height="224" rx="8" fill="#ffc61a"/>
+      <rect x="334" y="68"  width="24" height="164" rx="7" fill="#1f9254"/>
+      <rect x="362" y="96"  width="16" height="108" rx="5" fill="#f3f5f7"/>
+      <rect x="382" y="122" width="26" height="56" rx="4" fill="#d6dbe1"/>
+    </svg>
+  </section>
+  <section class="login-form">
+    <form method="post">
+      <h1>Log in</h1>
+      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+      <label for="username">Username</label>
+      <input id="username" name="username" required autofocus autocomplete="username">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required autocomplete="current-password">
+      <button>Log in</button>
+      <p class="muted">No account yet? The front desk creates one for you.</p>
+    </form>
+  </section>
+</main>
+{% endblock %}

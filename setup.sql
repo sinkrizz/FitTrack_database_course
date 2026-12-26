@@ -22,4 +22,5 @@ CREATE INDEX IF NOT EXISTS idx_bookings_class      ON bookings (class_id);
 CREATE INDEX IF NOT EXISTS idx_classes_starts      ON classes (starts_at);
 CREATE INDEX IF NOT EXISTS idx_memberships_user    ON memberships (user_id, status);
 CREATE INDEX IF NOT EXISTS idx_payments_membership ON payments (membership_id);
+\ir website.sql
 \echo '== FitTrack is ready =='

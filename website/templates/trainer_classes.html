@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import class_row, day_heading, badge %}
+{% block title %}My classes{% endblock %}
+{% block content %}
+<h1>My classes</h1>
+<div class="columns">
+<section>
+  {% for day, classes in upcoming | groupby("day") %}
+  {{ day_heading(day) }}
+  <ul class="schedule">
+    {% for c in classes %}
+    {% call class_row(c) %}<a class="button quiet" href="{{ url_for('trainer.class_page', class_id=c.class_id) }}">Participants</a>{% endcall %}
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty"><p>You have no upcoming classes.</p></div>
+  {% endfor %}
+</section>
+<aside>
+  <h2>Attendance</h2>
+  {% if past %}
+  <ul class="list">
+    {% for c in past %}
+    <li>
+      <a href="{{ url_for('trainer.class_page', class_id=c.class_id) }}">{{ c.class_name }}, {{ c.starts_at | date }}</a>
+      {% if c.to_mark %}<span class="badge pending">{{ c.to_mark }} to mark</span>
+      {% else %}<span class="muted">{{ c.attended }} came, {{ c.no_show }} missed</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">Your finished classes appear here.</p>{% endif %}
+</aside>
+</div>
+{% endblock %}

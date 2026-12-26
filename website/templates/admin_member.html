@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}{{ person.full_name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ url_for('admin.members') }}">Back to members</a></p>
+<h1>{{ person.full_name }}</h1>
+<p class="lead">{{ person.email }}{% if person.phone %}, {{ person.phone }}{% endif %}.
+  {% if person.db_username %}Logs in as <strong>{{ person.db_username }}</strong>.{% else %}No login yet.{% endif %}</p>
+
+<div class="columns">
+<section>
+  <h2>Memberships</h2>
+  {% for m in memberships %}
+  <article class="membership">
+    <div class="membership-head">
+      <h3>{{ m.plan }}</h3>{{ badge(m.status) }}{{ badge(m.payment_status) }}
+    </div>
+    <p>{{ m.start_date | date }} to {{ m.end_date | date }}. Paid {{ m.paid | money }} of {{ m.price | money }}.</p>
+    {% if m.status == "pending" and m.balance > 0 %}
+    <form class="inline" method="post" action="{{ url_for('admin.add_payment', user_id=person.user_id, membership_id=m.membership_id) }}">
+      <label for="amount-{{ m.membership_id }}">Take a payment</label>
+      <input id="amount-{{ m.membership_id }}" name="amount" type="number" min="1" step="0.01" value="{{ m.balance }}" required>
+      <select name="method" aria-label="Payment method">
+        <option value="cash">Cash</option><option value="card">Card</option><option value="transfer">Transfer</option>
+      </select>
+      <button>Save payment</button>
+    </form>
+    {% if m.paid == 0 %}
+    <form method="post" action="{{ url_for('admin.cancel_membership', user_id=person.user_id, membership_id=m.membership_id) }}">
+      <button class="danger">Cancel this membership</button>
+    </form>
+    {% endif %}
+    {% endif %}
+  </article>
+  {% else %}<div class="empty"><p>No membership yet. Add one to let {{ person.full_name }} book classes.</p></div>{% endfor %}
+
+  <h2>Payments</h2>
+  {% if payments %}
+  <div class="table"><table>
+    <tr><th>Date</th><th>Plan</th><th>Method</th><th class="number">Amount</th></tr>
+    {% for p in payments %}
+    <tr><td>{{ p.paid_at | date }}</td><td>{{ p.plan }}</td><td>{{ p.method | capitalize }}</td><td class="number">{{ p.amount | money }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p class="muted">No payments yet.</p>{% endif %}
+
+  <h2>Latest bookings</h2>
+  {% if bookings %}
+  <div class="table"><table>
+    <tr><th>Class</th><th>Date</th><th>Status</th></tr>
+    {% for b in bookings %}
+    <tr><td><a href="{{ url_for('admin.class_page', class_id=b.class_id) }}">{{ b.class_name }}</a></td>
+        <td>{{ b.starts_at | date }}, {{ b.starts_at | time }}</td><td>{{ badge(b.status) }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p class="muted">No bookings yet.</p>{% endif %}
+</section>
+
+<aside>
+  <form class="panel" method="post" action="{{ url_for('admin.add_membership', user_id=person.user_id) }}">
+    <h2>Add or renew membership</h2>
+    <label for="plan_id">Plan</label>
+    <select id="plan_id" name="plan_id">
+      {% for p in plans %}<option value="{{ p.plan_id }}">{{ p.name }}, {{ p.price | money }}</option>{% endfor %}
+    </select>
+    <label for="start_date">Start date</label>
+    <input id="start_date" name="start_date" type="date" value="{{ next_start }}" required>
+    <button>Add membership</button>
+  </form>
+  {% if not person.db_username %}
+  <form class="panel" method="post" action="{{ url_for('admin.give_login', user_id=person.user_id) }}">
+    <h2>Create a login</h2>
+    <label for="username">Username</label>
+    <input id="username" name="username" required autocomplete="off">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" minlength="8" required autocomplete="new-password">
+    <button>Create login</button>
+  </form>
+  {% endif %}
+</aside>
+</div>
+{% endblock %}

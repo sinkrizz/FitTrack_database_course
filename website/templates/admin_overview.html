@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "macros.html" import class_row, day_heading %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h1>Overview</h1>
+<section class="pass">
+  <div><small>Active members</small><strong>{{ numbers.active_members }}</strong></div>
+  <div><small>Income this month</small><strong>{{ numbers.month_revenue | money }}</strong></div>
+  <div><small>Still to be paid</small><strong>{{ numbers.still_owed | money }}</strong></div>
+  <div><small>Upcoming bookings</small><strong>{{ numbers.upcoming_bookings }}</strong></div>
+</section>
+<div class="columns">
+<section>
+  {% for day, day_classes in classes | groupby("day") %}
+  {{ day_heading(day) }}
+  <ul class="schedule">
+    {% for c in day_classes %}
+    {% call class_row(c) %}<a class="button quiet" href="{{ url_for('admin.class_page', class_id=c.class_id) }}">Participants</a>{% endcall %}
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty"><p>No classes are scheduled.</p><a class="button" href="{{ url_for('admin.classes') }}">Add a class</a></div>
+  {% endfor %}
+</section>
+<aside>
+  <h2>Waiting for payment</h2>
+  <ul class="list">
+    {% for m in unpaid %}
+    <li><a href="{{ url_for('admin.member', user_id=m.user_id) }}">{{ m.full_name }}</a><span class="muted">{{ m.balance | money }}</span></li>
+    {% else %}<li class="muted">Everyone has paid.</li>{% endfor %}
+  </ul>
+  <h2>Ending within 14 days</h2>
+  <ul class="list">
+    {% for m in ending %}
+    <li><a href="{{ url_for('admin.member', user_id=m.user_id) }}">{{ m.full_name }}</a><span class="muted">{{ m.end_date | date }}</span></li>
+    {% else %}<li class="muted">Nothing ends soon.</li>{% endfor %}
+  </ul>
+  <h2>Ended memberships</h2>
+  <p class="muted">{% if numbers.to_expire %}{{ numbers.to_expire }} past the end date but still marked active.{% else %}All are marked as expired.{% endif %}</p>
+  <form class="expire" method="post" action="{{ url_for('admin.expire') }}"><button class="quiet">Mark as expired</button></form>
+</aside>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}Membership{% endblock %}
+{% block content %}
+<h1>Membership</h1>
+{% if memberships %}
+<div class="table"><table>
+  <tr><th>Plan</th><th>Dates</th><th>Status</th><th>Payment</th><th class="number">Paid</th><th class="number">Still to pay</th></tr>
+  {% for m in memberships %}
+  <tr>
+    <td><strong>{{ m.plan }}</strong></td>
+    <td>{{ m.start_date | date }} to {{ m.end_date | date }}</td>
+    <td>{{ badge(m.status) }}</td><td>{{ badge(m.payment_status) }}</td>
+    <td class="number">{{ m.paid | money }}</td><td class="number">{{ m.balance | money }}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<div class="empty"><p>You have no membership yet. Choose a plan below and buy it at the front desk.</p></div>
+{% endif %}
+
+<h2>Plans</h2>
+<ul class="plans">
+  {% for p in plans %}
+  <li>
+    <h3>{{ p.name }}</h3>
+    <p class="price">{{ p.price | money }}</p>
+    <p>{{ p.duration_days }} days</p>
+    <p>{% if p.max_classes_per_week %}{{ p.max_classes_per_week }} classes a week{% else %}As many classes as you like{% endif %}</p>
+  </li>
+  {% endfor %}
+</ul>
+
+<h2>My payments</h2>
+{% if payments %}
+<div class="table"><table>
+  <tr><th>Date</th><th>Plan</th><th>Method</th><th class="number">Amount</th></tr>
+  {% for p in payments %}
+  <tr><td>{{ p.paid_at | date }}</td><td>{{ p.plan }}</td><td>{{ p.method | capitalize }}</td><td class="number">{{ p.amount | money }}</td></tr>
+  {% endfor %}
+</table></div>
+{% else %}<p class="muted">No payments yet.</p>{% endif %}
+{% endblock %}

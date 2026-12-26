@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}FitTrack{% endblock %} | FitTrack</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% set menus = {
+  "member":  [("member.my_bookings", "My bookings"), ("member.classes", "Classes"), ("member.membership", "Membership")],
+  "trainer": [("trainer.my_classes", "My classes"), ("trainer.schedule", "Gym schedule")],
+  "admin":   [("admin.overview", "Overview"), ("admin.members", "Members"), ("admin.classes", "Classes"),
+              ("admin.trainers", "Trainers"), ("admin.reports", "Reports")]
+} %}
+{% if user %}
+<header class="top">
+  <a class="logo" href="{{ url_for('home') }}"><span class="disc"></span>FitTrack</a>
+  <nav>
+    {% for page, label in menus[user.role] %}
+    <a href="{{ url_for(page) }}" {% if request.endpoint == page %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <form class="who" method="post" action="{{ url_for('logout') }}">
+    <span>{{ user.name }}<small>{{ user.role | capitalize }}</small></span>
+    <button class="quiet">Log out</button>
+  </form>
+</header>
+{% endif %}
+{% block page %}
+<main>{% block content %}{% endblock %}</main>
+{% endblock %}
+{% for kind, text in get_flashed_messages(with_categories=true) %}
+<div class="message {{ kind }}" role="status">{{ text }}</div>
+{% endfor %}
+</body>
+</html>

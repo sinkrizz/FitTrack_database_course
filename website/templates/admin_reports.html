@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "macros.html" import bar %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+<div class="reports">
+
+<section>
+  <h2>Income by month</h2>
+  <div class="table"><table>
+    <tr><th>Month</th><th class="wide"></th><th class="number">Income</th><th class="number">Total so far</th></tr>
+    {% set biggest = months | map(attribute="revenue") | max if months else 0 %}
+    {% for m in months %}
+    <tr><td>{{ m.month.strftime("%b %Y") }}</td><td>{{ bar(m.revenue, biggest) }}</td>
+        <td class="number">{{ m.revenue | money }}</td><td class="number">{{ m.running_total | money }}</td></tr>
+    {% endfor %}
+  </table></div>
+</section>
+
+<section>
+  <h2>Income by plan</h2>
+  <div class="table"><table>
+    <tr><th>Plan</th><th class="wide"></th><th class="number">Income</th><th class="number">Active now</th></tr>
+    {% set biggest = plans | map(attribute="revenue") | max if plans else 0 %}
+    {% for p in plans %}
+    <tr><td>{{ p.plan }}</td><td>{{ bar(p.revenue, biggest) }}</td>
+        <td class="number">{{ p.revenue | money }}</td><td class="number">{{ p.active }}</td></tr>
+    {% endfor %}
+  </table></div>
+</section>
+
+<section>
+  <h2>Attendance by class</h2>
+  <div class="table"><table>
+    <tr><th>Class</th><th class="wide"></th><th class="number">Came</th><th class="number">Attended</th><th class="number">Missed</th></tr>
+    {% for a in attendance %}
+    <tr><td>{{ a.class_name }}</td><td>{{ bar(a.percent, 100) }}</td>
+        <td class="number">{{ a.percent }}%</td><td class="number">{{ a.attended }}</td><td class="number">{{ a.no_show }}</td></tr>
+    {% endfor %}
+  </table></div>
+</section>
+
+<section>
+  <h2>Seats filled by trainer</h2>
+  <div class="table"><table>
+    <tr><th>Trainer</th><th class="wide"></th><th class="number">Filled</th><th class="number">Classes</th><th class="number">Seats taken</th></tr>
+    {% for t in trainers %}
+    <tr><td>{{ t.trainer_name }}</td><td>{{ bar(t.percent, 100) }}</td>
+        <td class="number">{{ t.percent }}%</td><td class="number">{{ t.classes }}</td><td class="number">{{ t.participants }}</td></tr>
+    {% endfor %}
+  </table></div>
+</section>
+
+<section>
+  <h2>Most active members</h2>
+  <div class="table"><table>
+    <tr><th class="number">Place</th><th>Member</th><th class="wide"></th><th class="number">Visits</th></tr>
+    {% for m in top_members %}
+    <tr><td class="number">{{ m.place }}</td><td><a href="{{ url_for('admin.member', user_id=m.user_id) }}">{{ m.full_name }}</a></td>
+        <td>{{ bar(m.visits, top_members[0].visits) }}</td><td class="number">{{ m.visits }}</td></tr>
+    {% endfor %}
+  </table></div>
+</section>
+
+<section>
+  <h2>Active members with nothing booked</h2>
+  {% if to_invite %}
+  <div class="table"><table>
+    <tr><th>Member</th><th>Phone</th><th>Membership ends</th></tr>
+    {% for m in to_invite %}
+    <tr><td><a href="{{ url_for('admin.member', user_id=m.user_id) }}">{{ m.full_name }}</a></td><td>{{ m.phone or "" }}</td><td>{{ m.end_date | date }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p class="muted">Every active member has an upcoming class.</p>{% endif %}
+</section>
+
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Trainers{% endblock %}
+{% block content %}
+<h1>Trainers</h1>
+<div class="columns">
+<section>
+  <div class="table"><table>
+    <tr><th>Name</th><th>Teaches</th><th>Contact</th><th>Login</th><th class="number">Upcoming classes</th></tr>
+    {% for t in trainers %}
+    <tr><td><strong>{{ t.full_name }}</strong></td><td>{{ t.specialization }}</td>
+        <td>{{ t.email }}<small>{{ t.phone or "" }}</small></td>
+        <td>{{ t.db_username or "None" }}</td><td class="number">{{ t.upcoming }}</td></tr>
+    {% endfor %}
+  </table></div>
+</section>
+<aside>
+  <form class="panel" method="post" action="{{ url_for('admin.register') }}">
+    <h2>Add a trainer</h2>
+    <input type="hidden" name="role" value="trainer">
+    <label for="specialization">Teaches</label>
+    <input id="specialization" name="specialization" maxlength="50" required>
+    {% include "register_fields.html" %}
+    <button>Add trainer</button>
+  </form>
+</aside>
+</div>
+{% endblock %}

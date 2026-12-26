@@ -1,0 +1,60 @@
+{# One class with its participants. Used by trainers and by the admin. #}
+{% extends "base.html" %}
+{% from "macros.html" import seats, badge %}
+{% block title %}{{ c.class_name }}{% endblock %}
+{% block content %}
+{% set admin = user.role == "admin" %}
+<p class="back"><a href="{{ url_for('admin.classes' if admin else 'trainer.my_classes') }}">Back to classes</a></p>
+<h1>{{ c.class_name }}</h1>
+<p class="lead">{{ c.starts_at | day }} {{ c.starts_at | date }}, {{ c.starts_at | time }} to {{ c.ends_at | time }}. {{ c.trainer_name }}, {{ c.room_name }}.</p>
+{{ seats(c) }}
+
+{% if admin and not c.started %}
+<div class="tools">
+  <form class="inline" method="post" action="{{ url_for('admin.book_member', class_id=c.class_id) }}">
+    <label for="user_id">Book a member</label>
+    <select id="user_id" name="user_id" required>
+      {% for m in candidates %}<option value="{{ m.user_id }}">{{ m.full_name }}</option>{% endfor %}
+    </select>
+    <button>Book</button>
+  </form>
+  <form class="inline" method="post" action="{{ url_for('admin.change_seats', class_id=c.class_id) }}">
+    <label for="seats">Seat limit</label>
+    <input id="seats" name="seats" type="number" min="1" value="{{ c.max_participants }}" required>
+    <button class="quiet">Save limit</button>
+  </form>
+  {% if not people %}
+  <form method="post" action="{{ url_for('admin.delete_class', class_id=c.class_id) }}">
+    <button class="danger">Remove class</button>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+
+<h2>Participants</h2>
+{% if people %}
+<div class="table"><table>
+  <tr><th>Name</th><th>Phone</th><th>Status</th><th></th></tr>
+  {% for p in people %}
+  <tr>
+    <td>{% if admin %}<a href="{{ url_for('admin.member', user_id=p.user_id) }}">{{ p.full_name }}</a>{% else %}{{ p.full_name }}{% endif %}</td>
+    <td>{{ p.phone or "" }}</td>
+    <td>{{ badge(p.status) }}</td>
+    <td class="buttons">
+      {% if p.status != "cancelled" and c.started %}
+      <form method="post" action="{{ url_for(user.role ~ '.attendance', class_id=c.class_id, booking_id=p.booking_id) }}">
+        {% if p.status != "attended" %}<button name="status" value="attended" class="quiet">Attended</button>{% endif %}
+        {% if p.status != "no_show" %}<button name="status" value="no_show" class="danger">Did not come</button>{% endif %}
+      </form>
+      {% elif p.status == "booked" and admin %}
+      <form method="post" action="{{ url_for('admin.cancel_booking', class_id=c.class_id, booking_id=p.booking_id) }}">
+        <button class="danger">Cancel booking</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% if not c.started %}<p class="muted">Attendance can be marked once the class starts.</p>{% endif %}
+{% else %}<div class="empty"><p>Nobody has booked this class yet.</p></div>{% endif %}
+{% endblock %}

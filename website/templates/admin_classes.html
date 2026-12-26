@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "macros.html" import class_row, day_heading %}
+{% block title %}Classes{% endblock %}
+{% block content %}
+<h1>Classes</h1>
+<div class="columns">
+<section>
+  {% for day, day_classes in classes | groupby("day") %}
+  {{ day_heading(day) }}
+  <ul class="schedule">
+    {% for c in day_classes %}
+    {% call class_row(c) %}<a class="button quiet" href="{{ url_for('admin.class_page', class_id=c.class_id) }}">Manage</a>{% endcall %}
+    {% endfor %}
+  </ul>
+  {% else %}<div class="empty"><p>No upcoming classes. Add the first one with the form.</p></div>{% endfor %}
+</section>
+<aside>
+  <form class="panel" method="post" action="{{ url_for('admin.add_class') }}">
+    <h2>Add a class</h2>
+    <label for="type">Class</label>
+    <select id="type" name="type">{% for t in types %}<option value="{{ t.class_type_id }}">{{ t.name }}</option>{% endfor %}</select>
+    <label for="trainer">Trainer</label>
+    <select id="trainer" name="trainer">{% for t in trainers %}<option value="{{ t.trainer_id }}">{{ t.full_name }}, {{ t.specialization }}</option>{% endfor %}</select>
+    <label for="room">Room</label>
+    <select id="room" name="room">{% for r in rooms %}<option value="{{ r.room_id }}">{{ r.name }}, up to {{ r.capacity }}</option>{% endfor %}</select>
+    <label for="day">Date</label>
+    <input id="day" name="day" type="date" required>
+    <div class="pair">
+      <div><label for="time">Starts at</label><input id="time" name="time" type="time" required></div>
+      <div><label for="minutes">Length</label>
+        <select id="minutes" name="minutes"><option value="45">45 min</option><option value="60" selected>60 min</option><option value="90">90 min</option></select></div>
+    </div>
+    <label for="seats">Seats</label>
+    <input id="seats" name="seats" type="number" min="1" value="10" required>
+    <button>Add class</button>
+  </form>
+</aside>
+</div>
+{% endblock %}

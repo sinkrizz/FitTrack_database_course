@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}Members{% endblock %}
+{% block content %}
+<h1>Members</h1>
+<div class="columns">
+<section>
+  <form class="inline search" method="get">
+    <label for="search">Find by name, email or phone</label>
+    <input id="search" name="search" type="search" value="{{ search }}">
+    <button class="quiet">Search</button>
+  </form>
+  {% if members %}
+  <div class="table"><table>
+    <tr><th>Name</th><th>Membership</th><th>Ends</th><th>Status</th></tr>
+    {% for m in members %}
+    <tr>
+      <td><a href="{{ url_for('admin.member', user_id=m.user_id) }}">{{ m.full_name }}</a><small>{{ m.phone or m.email }}</small></td>
+      <td>{{ m.plan or "None" }}</td>
+      <td>{% if m.end_date %}{{ m.end_date | date }}{% endif %}</td>
+      <td>{% if m.status %}{{ badge(m.status) }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty"><p>No member matches "{{ search }}".</p></div>{% endif %}
+</section>
+<aside>
+  <form class="panel" method="post" action="{{ url_for('admin.register') }}">
+    <h2>Register a member</h2>
+    <input type="hidden" name="role" value="member">
+    {% include "register_fields.html" %}
+    <button>Register member</button>
+  </form>
+</aside>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "macros.html" import class_row, day_heading %}
+{% block title %}Classes{% endblock %}
+{% block content %}
+<h1>Classes</h1>
+<div class="filter">
+  <a href="{{ url_for('member.classes') }}" {% if not chosen %}aria-current="true"{% endif %}>All classes</a>
+  {% for t in types %}
+  <a href="{{ url_for('member.classes', type=t.class_type_id) }}" {% if chosen == t.class_type_id %}aria-current="true"{% endif %}>{{ t.name }}</a>
+  {% endfor %}
+</div>
+
+{% for day, day_classes in classes | groupby("day") %}
+{{ day_heading(day) }}
+<ul class="schedule">
+  {% for c in day_classes %}
+  {% call class_row(c) %}
+    {% if c.booked_by_me %}
+    <span class="badge booked">Booked</span>
+    {% else %}
+    {# The button stays on full classes too: the database decides, not the page #}
+    <form method="post" action="{{ url_for('member.book', class_id=c.class_id, type=chosen) }}">
+      <button {% if c.free_seats == 0 %}class="quiet"{% endif %}>Book</button>
+    </form>
+    {% endif %}
+  {% endcall %}
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty"><p>No classes are scheduled yet. Check again soon.</p></div>
+{% endfor %}
+{% endblock %}
