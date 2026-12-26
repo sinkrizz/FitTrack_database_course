@@ -36,7 +36,7 @@ The business rules, such as seat limits and paid memberships, are kept inside Po
 
 The database has nine tables: `users`, `membership_plans`, `memberships`, `payments`, `trainers`, `rooms`, `class_types`, `classes` and `bookings`.
 
-![ER diagram](er_diagram.png)
+![ER diagram] (FitTrack_Project/er_diagram.png)
 
 - **One-to-one:** a trainer is linked to one user account
 - **One-to-many:** a member has many memberships, and a membership has many payments
@@ -65,7 +65,7 @@ The design follows Third Normal Form (3NF), with one deliberate exception. `clas
 
 ## 6. Installation and Setup
 
-Install PostgreSQL 18 and Python 3.11, then open Git Bash in the project folder.
+Install PostgreSQL 18 and Python 3.11, then open Git Bash in the FitTrack_Project folder.
 
 **Create the database.** This is for a computer that does not have `fit_track` yet:
 
